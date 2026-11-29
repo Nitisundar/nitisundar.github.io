@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-26T18:30:00+08:00",
+  "updated": "2026-11-29T18:25:00+08:00",
   "shipLabel": "Our Ship",
   "home": {
     "name": "Tamil Nadu",
@@ -8,7 +8,11 @@
     "lon": 78.6,
     "tz": "Asia/Kolkata"
   },
-  "note": null,
+  "note": {
+    "text": "Tara enjoyed looking at the sunset today.",
+    "date": "2026-11-29T18:25:00+08:00",
+    "photos": []
+  },
   "stops": [
     {
       "id": "jkt",
