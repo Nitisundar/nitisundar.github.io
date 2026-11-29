@@ -11,7 +11,11 @@
   "note": {
     "text": "Tara enjoyed looking at the sunset today.",
     "date": "2026-11-29T18:25:00+08:00",
-    "photos": []
+    "photos": [
+      "photos/2026-11-29-1.jpg",
+      "photos/2026-11-29-2.jpg",
+      "photos/2026-11-29-3.jpg"
+    ]
   },
   "stops": [
     {
