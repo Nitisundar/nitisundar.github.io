@@ -170,6 +170,21 @@ body.tiles #brand{background:rgba(10,16,28,.72);backdrop-filter:blur(12px);-webk
 #noteV .dt{color:var(--ink3);font-size:14px;margin-bottom:20px}
 #noteV img{width:100%;border-radius:16px;display:block;margin-bottom:12px;cursor:zoom-in}
 #noteV .x{position:fixed;top:calc(14px + var(--safeT));right:14px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);font-size:26px;color:#fff;z-index:2}
+.wx{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14.5px;color:var(--ink2)}
+.wx svg{width:20px;height:20px;flex:none;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wx b{color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.stats b{display:block;font-size:26px;font-weight:300;font-variant-numeric:tabular-nums}
+.stats span{font-size:12.5px;color:var(--ink3);line-height:1.35}
+.dr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}
+.dr img,.dr .dq{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none}
+.dr .dq{border:2px solid rgba(242,196,109,.6);background:rgba(242,196,109,.12)}
+.dr small{display:block;color:var(--gold);font-size:11.5px;letter-spacing:.06em;margin-bottom:2px}
+.older summary{cursor:pointer;font-size:14px;color:var(--ink2);padding:6px 0 12px;list-style:none}
+.older summary::before{content:"▸ ";color:var(--sea)} .older[open] summary::before{content:"▾ "}
+.pill.past .in{font-size:12px;padding:5px 10px 5px 8px;opacity:.85} .pill.past .dot{width:6px;height:6px;background:rgba(255,255,255,.7)}
+.sqmk{width:16px;height:16px;margin:3px;border:3px solid #fff;background:#d9a441;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
 /* toast */
 #toast{position:fixed;left:50%;top:calc(80px + var(--safeT));transform:translate(-50%,-10px);padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:all .35s;z-index:7;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -474,6 +489,7 @@ function compute(now){
   applyFix(t);
 }
 /* GPS fixes: latest fix moves the ship; between fixes we carry on at its speed */
+const DIARY=[...(V.note&&V.note.text?[{...V.note,current:true}]:[]),...(V.diary||[])].filter(n=>n.text).sort((a,b)=>Date.parse(b.date||0)-Date.parse(a.date||0));
 const FIXES=(V.fixes||[]).map(f=>({...f,ts:Date.parse(f.t)})).filter(f=>!isNaN(f.ts)&&f.lat!=null).sort((a,b)=>a.ts-b.ts);
 const NM=1/3440.065; // radians per nautical mile
 function destPt(lat,lon,brg,d){const la=Math.asin(Math.sin(lat)*Math.cos(d)+Math.cos(lat)*Math.sin(d)*Math.cos(brg));
@@ -503,19 +519,20 @@ compute(new Date());
 const routeMat=new THREE.ShaderMaterial({uniforms:{...U,uPx:{value:PX}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:GLSL_PLACE+`attribute vec2 ll;attribute float u;attribute float st;uniform float uPx;uniform float uTime;varying float vSt;varying float vU;varying float vF;
   void main(){vec3 p=place(ll,0.0015);vSt=st;vU=u;vec3 n=sph(ll);vF=mix(dot(n,normalize(cameraPosition-p)),1.0,uMorph);
-   vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=(st>3.5&&st<4.5?11.0:st<0.5||(st>2.5&&st<3.5)?3.0:2.6)*uPx;}`,
+   vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=(st>5.5?10.0:st>3.5&&st<4.5?11.0:st<0.5||(st>2.5&&st<3.5)?3.0:2.6)*uPx;}`,
   fragmentShader:`uniform float uTime;varying float vSt;varying float vU;varying float vF;
   void main(){vec2 c=gl_PointCoord-0.5;float r=length(c);float a=smoothstep(0.5,0.15,r)*smoothstep(-0.02,0.2,vF);
    vec3 col;if(vSt<0.5){float f=0.55+0.45*sin(vU*60.0-uTime*3.0);col=vec3(0.5,0.9,1.0)*(0.7+f*0.6);}
-   else if(vSt<1.5){col=vec3(0.85,0.95,1.0)*0.75;}else if(vSt<2.5){col=vec3(0.95,0.77,0.43)*0.85;}else if(vSt<3.5){col=vec3(1.0,0.97,0.88);}else if(vSt<4.5){float c2=smoothstep(0.5,0.32,r)-smoothstep(0.28,0.12,r)*0.65;col=vec3(1.0,0.98,0.9)*1.2;a=c2*smoothstep(-0.02,0.2,vF);}else{col=vec3(0.62,0.72,0.95)*0.8;}
+   else if(vSt<1.5){col=vec3(0.85,0.95,1.0)*0.75;}else if(vSt<2.5){col=vec3(0.95,0.77,0.43)*0.85;}else if(vSt<3.5){col=vec3(1.0,0.97,0.88);}else if(vSt<4.5){float c2=smoothstep(0.5,0.32,r)-smoothstep(0.28,0.12,r)*0.65;col=vec3(1.0,0.98,0.9)*1.2;a=c2*smoothstep(-0.02,0.2,vF);}else if(vSt<5.5){col=vec3(0.62,0.72,0.95)*0.8;}else{vec2 q=abs(c);float sq=step(max(q.x,q.y),0.42)-step(max(q.x,q.y),0.24)*0.55;col=vec3(1.0,0.8,0.42);a=sq*0.85*smoothstep(-0.02,0.2,vF);}
    gl_FragColor=vec4(col,a);}`});
 let routePts=null;let showHistory=false;
+function curIdx(){const r=state.mode==='sea'||state.mode==='departed'?state.next:state.stop||state.next;const i=stops.indexOf(r);return i<0?stops.length:i}
 function buildRoute(){
   if(routePts){scene.remove(routePts);routePts.geometry.dispose()}
   const ll=[],u=[],st=[];
   for(let i=1;i<stops.length;i++){const leg=legFor(stops[i-1].id,stops[i].id);if(!leg)continue;
     const p=leg.path,L=pathLen(p),spacingDone=0.0007,spacingFut=0.005;
-    const isCur=state.leg===leg;const prog=isCur?state.f:(state.mode==='sea'||state.mode==='port'||state.mode==='inbound')&&Date.now()>Date.parse(stops[i].arrive||0)?1:0;
+    const isCur=state.leg===leg;const ci=curIdx();const prog=isCur?state.f:(i<ci||(i===ci&&state.mode==='port'))?1:0;
     let s=0;while(s<=L){const f=s/L;const q=along(p,f);const done=f<=prog;
       ll.push(q.lon,q.lat);u.push(s);st.push(done?0:(stops[i].probable?2:1));
       s+=done?spacingDone:spacingFut;}
@@ -525,6 +542,7 @@ function buildRoute(){
       if(!L)continue;for(let s=0;s<L;s+=0.0006){const q=along(seg,s/L);ll.push(q.lon,q.lat);u.push(s);st.push(kind)}}};
   addTrack(FIXES,3);
   for(const f of FIXES){ll.push(f.lon*D2R,f.lat*D2R);u.push(0);st.push(4)}
+  for(const n of DIARY)if(n.lat!=null){ll.push(n.lon*D2R,n.lat*D2R);u.push(0);st.push(6)}
   if(showHistory)for(const h of (V.history||[]))addTrack((h.track||[]).map(p=>({lon:p[0],lat:p[1]})),5);
   if(!ll.length)return;const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(ll.length/2*3),3));
@@ -591,7 +609,7 @@ const pills=[];
 function pill(cls,html,lon,lat,dx=0,dy=0){const d=document.createElement('div');d.className='pill '+cls;d.innerHTML='<div class="in"><span class="dot"></span>'+html+'</div>';LB.appendChild(d);const o={el:d,lon,lat,dx,dy};pills.push(o);return o}
 const shipPill=pill('ship',`${V.shipLabel||'Our Ship'}`,0,0,0,-34);
 pill('home',`Home <small>${home.name}</small>`,home.lon*D2R,home.lat*D2R,0,-26);
-for(const s of stops)if(s.lat!=null){const o=pill('port',`${s.port} <small>${s.country}</small>`,s.lon*D2R,s.lat*D2R,0,26);o.stop=s}
+for(const s of stops)if(s.lat!=null){const o=pill(stops.indexOf(s)<curIdx()?'port past':'port',`${s.port} <small>${s.country}</small>`,s.lon*D2R,s.lat*D2R,0,26);o.stop=s}
 
 /* ============ camera control ============ */
 const cam={lon:100*D2R,lat:10*D2R,z:4.2, vlon:0,vlat:0, morph:0, morphT:0};
@@ -639,7 +657,9 @@ function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('show'
 function fixAtScreen(x,y){for(const f of [...FIXES].reverse()){const v=place(f.lon*D2R,f.lat*D2R,0.002).project(camera);const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight;
   const n=sph(f.lon*D2R,f.lat*D2R);if(MORPH<0.5&&n.dot(camera.position.clone().normalize())<0.1)continue;if(Math.hypot(sx-x,sy-y)<24)return f}return null}
 function fixText(f){const tz=tzShip();const sog=f.sog_kn||0;return `<b>GPS · ${fDay(new Date(f.ts),tz)}, ${fTime(new Date(f.ts),tz)}</b><span>${sog<0.5?'not moving':compass(f.cog).split(' ')[0]+' · '+sog.toFixed(1)+' kn'}</span>`}
-function tap(e){const fx=fixAtScreen(e.clientX,e.clientY);if(fx){toast(fixText(fx));return}const p=pick(e);if(!p)return;const n=countryAt(p[0],p[1]);
+function noteAtScreen(x,y){for(const n of DIARY){if(n.lat==null)continue;const v=place(n.lon*D2R,n.lat*D2R,0.002).project(camera);const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight;
+  const nn=sph(n.lon*D2R,n.lat*D2R);if(MORPH<0.5&&nn.dot(camera.position.clone().normalize())<0.1)continue;if(Math.hypot(sx-x,sy-y)<26)return n}return null}
+function tap(e){const dn=noteAtScreen(e.clientX,e.clientY);if(dn){openNote(dn);return}const fx=fixAtScreen(e.clientX,e.clientY);if(fx){toast(fixText(fx));return}const p=pick(e);if(!p)return;const n=countryAt(p[0],p[1]);
   if(document.body.classList.contains('tara')){taraCountry(n,p);return}
   if(n)toast(`<b>${NAMEFIX[n]||n}</b>`);}
 
@@ -682,7 +702,16 @@ function stopLine(s,now){const tz=s.tz||'UTC';const bits=[];
   return bits.join('<br>')}
 function compass(d){if(d==null)return '—';const n=['north','north-east','east','south-east','south','south-west','west','north-west'];return n[Math.round(((d%360)+360)%360/45)%8]+` (${Math.round(d)}°)`}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let lbI=0;function openLb(i){const P=V.note.photos;lbI=i;const lb=$('#lb');lb.querySelector('img').src=P[i];lb.classList.add('on');lb.querySelector('.cnt').textContent=P.length>1?`${i+1} / ${P.length}`:'';lb.querySelectorAll('.nv').forEach(b=>b.style.display=P.length>1?'':'none')}
+let lbI=0,LBP=[];function openLb(i,list){if(list)LBP=list;const P=LBP;lbI=i;const lb=$('#lb');lb.querySelector('img').src=P[i];lb.classList.add('on');lb.querySelector('.cnt').textContent=P.length>1?`${i+1} / ${P.length}`:'';lb.querySelectorAll('.nv').forEach(b=>b.style.display=P.length>1?'':'none')}
+let WX=null;
+const WMO={0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Foggy',48:'Foggy',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+const wxWord=c=>WMO[c]||'Cloudy';
+const wxIcon=c=>c<=1?ICO.sun:c<=3?'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 15zM9 18l-1 3M13 18l-1 3M17 18l-1 3"/></svg>';
+async function loadWx(){try{const la=(state.pos.lat/D2R).toFixed(2),lo=(state.pos.lon/D2R).toFixed(2);
+  const [a,b]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,wind_speed_10m`).then(r=>r.json()),
+    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&current=wave_height`).then(r=>r.json()).catch(()=>null)]);
+  if(a&&a.current){WX={t:a.current.temperature_2m,code:a.current.weather_code,wind:a.current.wind_speed_10m,wave:b&&b.current&&b.current.wave_height!=null?b.current.wave_height:null};renderSheet()}}catch(e){}}
+setTimeout(loadWx,1500);setInterval(loadWx,30*60e3);
 function renderSheet(){
   const now=new Date();compute(now);const st=state;const tzS=tzShip();const tzH=home.tz;
   let chip,title,sub,countK,countV,when='',prog=null;
@@ -704,7 +733,17 @@ function renderSheet(){
   const ph=(V.note&&V.note.photos||[]).map((u,i)=>`<img src="${esc(u)}" loading="lazy" data-i="${i}" alt="">`).join('');
   const note=V.note&&V.note.text?`<div class="sec"><h3>A note from the ship</h3><div class="note">${esc(V.note.text)}${ph?`<div class="photos n${Math.min((V.note.photos||[]).length,3)}">${ph}</div>`:''}<small>${V.note.date?fDay(new Date(V.note.date),tzS):''}</small></div></div>`:'';
   const hist=(V.history||[]).length?`<div class="sec"><h3>Past voyages</h3>${V.history.map(h=>`<div class="pv"><b>${esc(h.name)}</b><span>${esc(h.dates||'')}</span></div>`).join('')}<button class="btn wide ${showHistory?'on':''}" id="bHist">${showHistory?'Hide':'Show'} all our travels</button></div>`:'';
-  const tlHtml=stops.map(s=>{const isNow=(st.stop===s)||(st.mode==='inbound'&&st.stop===s);
+  const ci=curIdx();const older=stops.slice(0,Math.max(0,ci-(st.mode==='sea'?1:0)));
+  const stopHtml=s=>{const isNow=(st.stop===s);return `<div class="st ${isNow?'now':''} ${s.probable?'prob':''}"><div class="n">${s.port||s.country}${s.port?` <em>${s.country}</em>`:''}${s.probable?'<span class="tag">Probable</span>':''}</div><div class="m">${stopLine(s,now)||(s.joined?'We joined the ship here':'Visited')}</div></div>`};
+  const olderHtml=older.length?`<details class="older"><summary>Earlier ports (${older.length})</summary><div class="tl">${older.map(stopHtml).join('')}</div></details>`:'';
+  // journey stats
+  let nmDone=0;for(let i=1;i<stops.length;i++){const lg=legFor(stops[i-1].id,stops[i].id);if(!lg)continue;const n=lg.nm||Math.round(pathLen(lg.path)/NM);if(i<ci||(i===ci&&st.mode==='port'))nmDone+=n;else if(lg===st.leg)nmDone+=n*(st.f||0)}
+  const ports=stops.filter((s,i)=>i<ci||(i===ci&&st.mode==='port')).length;const countries=new Set(stops.filter((s,i)=>i<ci||(i===ci&&st.mode==='port')).map(s=>s.country)).size;
+  const joined=V.joined?Math.max(1,Math.floor((now-Date.parse(V.joined))/864e5)+1):null;
+  const stats=`<div class="sec"><h3>Our journey so far</h3><div class="stats"><div><b>${Math.round(nmDone).toLocaleString('en-IN')}</b><span>nautical miles<br>${Math.round(nmDone*1.852).toLocaleString('en-IN')} km</span></div>${joined?`<div><b>${joined}</b><span>days on board<br>since ${fDay(new Date(V.joined),tzH)}</span></div>`:''}<div><b>${ports}</b><span>ports</span></div><div><b>${countries}</b><span>countries</span></div></div></div>`;
+  const diaryHtml=DIARY.length>1?`<div class="sec"><h3>Diary</h3>${DIARY.map((n,i)=>`<button class="dr" data-i="${i}">${(n.photos||[]).length?`<img src="${esc(n.photos[0])}" alt="">`:'<span class="dq"></span>'}<span><small>${n.date?fDay(new Date(n.date),tzS):''}</small>${esc(n.text)}</span></button>`).join('')}</div>`:'';
+  const wx=WX?`<div class="wx">${wxIcon(WX.code)}<span><b>${Math.round(WX.t)}°C</b> · ${wxWord(WX.code)}${WX.wave!=null?` · Waves ${WX.wave.toFixed(1)} m`:''} · Wind ${Math.round(WX.wind)} km/h</span></div>`:'';
+  const tlHtml=stops.slice(older.length).map(s=>{const isNow=(st.stop===s)||(st.mode==='inbound'&&st.stop===s);
     return `<div class="st ${isNow?'now':''} ${s.probable?'prob':''}"><div class="n">${s.port||s.country}${s.port?` <em>${s.country}</em>`:''}${s.probable?'<span class="tag">Probable</span>':''}</div><div class="m">${stopLine(s,now)}</div></div>`}).join('');
   const target=st.stop||st.next;
   $('#sheetBody').innerHTML=`
@@ -714,6 +753,7 @@ function renderSheet(){
    ${when?`<div class="when">${when}</div>`:''}
    ${prog!=null?`<div class="bar"><i style="width:${(prog*100).toFixed(1)}%"></i></div>`:''}
    ${gps}
+   ${wx}
    <div class="clocks">
     <div class="clk"><div class="l">${dS?ICO.sun:ICO.moon}Ship time</div><div class="t">${fTime(now,tzS)}</div><div class="d">${fDay(now,tzS)} · ${(shipRef()||{}).country||''}</div></div>
     <div class="clk"><div class="l">${dH?ICO.sun:ICO.moon}${home.name}</div><div class="t">${fTime(now,tzH)}</div><div class="d">${fDay(now,tzH)} · India</div></div>
@@ -721,7 +761,9 @@ function renderSheet(){
    <div class="expand">${ICO.chev}<span>${$('#sheet').classList.contains('open')?'Less':'Voyage & details'}</span></div>
    <div class="more">
      ${note}
-     <div class="sec"><h3>Voyage</h3><div class="tl">${tlHtml}</div></div>
+     <div class="sec"><h3>Voyage</h3>${olderHtml}<div class="tl">${tlHtml}</div></div>
+     ${stats}
+     ${diaryHtml}
      ${hist}
      <div class="acts">
        <a class="btn pri" href="${gmaps(target)}" target="_blank" rel="noopener">${ICO.map}Google Maps</a>
@@ -732,7 +774,8 @@ function renderSheet(){
   const bf=$('#bFly');if(bf)bf.onclick=e=>{e.stopPropagation();flyToShip()};
   const bg=$('#bGps');if(bg)bg.onclick=()=>{const F=st.fix;flyTo(F.lon*D2R,F.lat*D2R,0.12,1800)};
   const bh=$('#bHist');if(bh)bh.onclick=()=>{showHistory=!showHistory;buildRoute();renderSheet();if(showHistory)flyTo(state.pos.lon,state.pos.lat,2.6,2000)};
-  document.querySelectorAll('.photos img').forEach(im=>im.onclick=()=>openLb(+im.dataset.i));
+  document.querySelectorAll('.photos img').forEach(im=>im.onclick=()=>openLb(+im.dataset.i,V.note.photos));
+  document.querySelectorAll('.dr').forEach(el=>el.onclick=()=>openNote(DIARY[+el.dataset.i]));
   $('.expand').onclick=()=>setSheet($('#sheet').classList.contains('open')?'':'open');
   const plain=h=>h.replace(/<b>(\w)<\/b>/g,'$1 ').trim();
   $('#peek').innerHTML=`<span class="pd"></span><span class="pt">${title}</span>${countV?`<span class="pr">${countK.replace(' in','')} ${plain(countV)}</span>`:''}<svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;flex:none;opacity:.7"><path d="M6 15l6-6 6 6"/></svg>`;
@@ -762,6 +805,7 @@ function initMap(){
   dot(home.lat,home.lon,'#ff9a5a',`Home<small>${esc(home.name)}</small>`);
   if(FIXES.length){L.polyline(FIXES.map(f=>[f.lat,f.lon]),{color:'#0b6fa4',weight:4,opacity:.85}).addTo(map);
     for(const f of FIXES)L.circleMarker([f.lat,f.lon],{radius:7,color:'#fff',weight:3,fillColor:'#0b6fa4',fillOpacity:1}).bindTooltip(fixText(f).replace(/<\/?(b|span)>/g,' '),{direction:'top'}).addTo(map)}
+  for(const n of DIARY)if(n.lat!=null)L.marker([n.lat,n.lon],{icon:L.divIcon({className:'',html:'<div class="sqmk"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).on('click',()=>openNote(n)).addTo(map);
   mkShip=L.marker([0,0],{icon:L.divIcon({className:'',html:'<div class="shipmk"><div class="rg"></div><div class="rg b"></div><div class="core"></div><div class="mklab" id="mkShipL"></div></div>',iconSize:[64,64],iconAnchor:[32,32]}),interactive:false,zIndexOffset:1000}).addTo(map);
   map.on('zoom',()=>{if(tilesOn&&!entering&&map.getZoom()<lzFromZ(ZT*1.45,map.getCenter().lat*D2R))exitTiles()});
   map.on('click',e=>{const n=countryAt(e.latlng.lng*D2R,e.latlng.lat*D2R);if(document.body.classList.contains('tara'))taraCountry(n,[e.latlng.lng*D2R,e.latlng.lat*D2R]);else if(n)toast(`<b>${esc(NAMEFIX[n]||n)}</b>`)});
@@ -782,11 +826,14 @@ function exitTiles(){
   document.body.classList.remove('tiles');
 }
 
-{const lb=$('#lb');const go=d=>{const P=V.note.photos;openLb((lbI+d+P.length)%P.length)};
+{const lb=$('#lb');const go=d=>{const P=LBP;openLb((lbI+d+P.length)%P.length)};
  lb.querySelector('.x').onclick=()=>lb.classList.remove('on');lb.querySelector('.pv2').onclick=e=>{e.stopPropagation();go(-1)};lb.querySelector('.nx').onclick=e=>{e.stopPropagation();go(1)};
  lb.onclick=e=>{if(e.target===lb||e.target.tagName==='IMG')lb.classList.remove('on')};
  addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});}
 /* note on the front: a small card under the title; tap opens the full note with photos */
+function openNote(N){const nv=$('#noteV'),tz=tzShip(),nd=N.date?new Date(N.date):null,P=N.photos||[];
+  nv.querySelector('.w').innerHTML=`<div class="lab">Note from the ship</div><div class="big">${esc(N.text)}</div><div class="dt">${nd?fDay(nd,tz)+', '+fTime(nd,tz)+' ship time':''}</div>${P.map((u,i)=>`<img src="${esc(u)}" data-i="${i}" alt="">`).join('')}`;
+  nv.querySelectorAll('img').forEach(im=>im.onclick=()=>openLb(+im.dataset.i,P));nv.classList.add('on')}
 {const N=V.note;const memo=$('#memo'),nv=$('#noteV');
  if(N&&N.text){const key='meridian-memo-'+(N.date||'')+N.text.length;let hidden=false;try{hidden=localStorage.getItem('meridian-memo-hide')===key}catch(e){}
   const P=N.photos||[];const tz=tzShip();const nd=N.date?new Date(N.date):null;
@@ -794,9 +841,8 @@ function exitTiles(){
   memo.innerHTML=`${P.length?`<span class="th"><img src="${esc(P[0])}" alt="">${P.length>1?`<b>+${P.length-1}</b>`:''}</span>`:''}<span class="tx"><span class="lab">Note from the ship${when?' · '+when:''}</span><span class="q">${esc(N.text)}</span></span><span class="x" role="button" aria-label="Hide">×</span>`;
   if(!hidden)memo.classList.add('on');
   memo.onclick=e=>{if(e.target.classList.contains('x')){memo.classList.remove('on');try{localStorage.setItem('meridian-memo-hide',key)}catch(_){}return}
-    nv.querySelector('.w').innerHTML=`<div class="lab">Note from the ship</div><div class="big">${esc(N.text)}</div><div class="dt">${nd?fDay(nd,tz)+', '+fTime(nd,tz)+' ship time':''}</div>${P.map((u,i)=>`<img src="${esc(u)}" data-i="${i}" alt="">`).join('')}`;
-    nv.querySelectorAll('img').forEach(im=>im.onclick=()=>openLb(+im.dataset.i));nv.classList.add('on')};
-  nv.querySelector('.x').onclick=()=>nv.classList.remove('on');}}
+    openNote(N)};}
+ nv.querySelector('.x').onclick=()=>nv.classList.remove('on');}
 /* ============ label layout ============ */
 const tmp=new THREE.Vector3();
 function layoutLabels(){
