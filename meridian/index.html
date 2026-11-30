@@ -183,7 +183,7 @@ body.tiles #brand{background:rgba(10,16,28,.72);backdrop-filter:blur(12px);-webk
 .dr small{display:block;color:var(--gold);font-size:11.5px;letter-spacing:.06em;margin-bottom:2px}
 .older summary{cursor:pointer;font-size:14px;color:var(--ink2);padding:6px 0 12px;list-style:none}
 .older summary::before{content:"▸ ";color:var(--sea)} .older[open] summary::before{content:"▾ "}
-.pill.past .in{font-size:12px;padding:5px 10px 5px 8px;opacity:.85} .pill.past .dot{width:6px;height:6px;background:rgba(255,255,255,.7)}
+.pill.past .in{font-size:12px;padding:4px 9px 4px 7px;opacity:.62;background:rgba(8,14,24,.45)} .pill.past .dot{width:6px;height:6px;background:rgba(255,255,255,.7)}
 .sqmk{width:16px;height:16px;margin:3px;border:3px solid #fff;background:#d9a441;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
 /* toast */
 #toast{position:fixed;left:50%;top:calc(80px + var(--safeT));transform:translate(-50%,-10px);padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:all .35s;z-index:7;white-space:nowrap}
@@ -527,12 +527,18 @@ const routeMat=new THREE.ShaderMaterial({uniforms:{...U,uPx:{value:PX}},transpar
    gl_FragColor=vec4(col,a);}`});
 let routePts=null;let showHistory=false;
 function curIdx(){const r=state.mode==='sea'||state.mode==='departed'?state.next:state.stop||state.next;const i=stops.indexOf(r);return i<0?stops.length:i}
+let pastLines=null,curLine=null;
 function buildRoute(){
   if(routePts){scene.remove(routePts);routePts.geometry.dispose()}
-  const ll=[],u=[],st=[];
+  if(pastLines){scene.remove(pastLines);pastLines.geometry.dispose();pastLines=null}
+  if(curLine){scene.remove(curLine);curLine.geometry.dispose();curLine=null}
+  const ll=[],u=[],st=[];const pastR=[],curR=[];
+  const ring=(p,f0,f1)=>{const L=pathLen(p),r=[];for(let s=L*f0;s<=L*f1+1e-9;s+=0.004){const q=along(p,Math.min(s/L,1));r.push(q.lon/D2R,q.lat/D2R)}const e=along(p,f1);r.push(e.lon/D2R,e.lat/D2R);return r};
   for(let i=1;i<stops.length;i++){const leg=legFor(stops[i-1].id,stops[i].id);if(!leg)continue;
     const p=leg.path,L=pathLen(p),spacingDone=0.0007,spacingFut=0.005;
     const isCur=state.leg===leg;const ci=curIdx();const prog=isCur?state.f:(i<ci||(i===ci&&state.mode==='port'))?1:0;
+    if(!isCur&&prog>=1){pastR.push(ring(leg.path,0,1));continue}   // earlier legs: thin, quiet line
+    if(isCur&&prog>0)curR.push(ring(leg.path,0,prog));
     let s=0;while(s<=L){const f=s/L;const q=along(p,f);const done=f<=prog;
       ll.push(q.lon,q.lat);u.push(s);st.push(done?0:(stops[i].probable?2:1));
       s+=done?spacingDone:spacingFut;}
@@ -544,6 +550,8 @@ function buildRoute(){
   for(const f of FIXES){ll.push(f.lon*D2R,f.lat*D2R);u.push(0);st.push(4)}
   for(const n of DIARY)if(n.lat!=null){ll.push(n.lon*D2R,n.lat*D2R);u.push(0);st.push(6)}
   if(showHistory)for(const h of (V.history||[]))addTrack((h.track||[]).map(p=>({lon:p[0],lat:p[1]})),5);
+  if(pastR.length){pastLines=buildLines(pastR,lineMat(0xc4d2e2,0.6,0.0012));scene.add(pastLines)}
+  if(curR.length){curLine=buildLines(curR,lineMat(0x8fe8ff,0.95,0.0014));scene.add(curLine)}
   if(!ll.length)return;const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(ll.length/2*3),3));
   g.setAttribute('ll',new THREE.Float32BufferAttribute(ll,2));g.setAttribute('u',new THREE.Float32BufferAttribute(u,1));g.setAttribute('st',new THREE.Float32BufferAttribute(st,1));
@@ -805,6 +813,10 @@ function initMap(){
   dot(home.lat,home.lon,'#ff9a5a',`Home<small>${esc(home.name)}</small>`);
   if(FIXES.length){L.polyline(FIXES.map(f=>[f.lat,f.lon]),{color:'#0b6fa4',weight:4,opacity:.85}).addTo(map);
     for(const f of FIXES)L.circleMarker([f.lat,f.lon],{radius:7,color:'#fff',weight:3,fillColor:'#0b6fa4',fillOpacity:1}).bindTooltip(fixText(f).replace(/<\/?(b|span)>/g,' '),{direction:'top'}).addTo(map)}
+  {const ci=curIdx();for(let i=1;i<stops.length;i++){const lg=legFor(stops[i-1].id,stops[i].id);if(!lg)continue;const pts=lg.path.map(p=>[p[1],p[0]]);
+    if(lg===state.leg)L.polyline(pts,{color:'#0a8fc4',weight:5,opacity:.9}).addTo(map);
+    else if(i<ci||(i===ci&&state.mode==='port'))L.polyline(pts,{color:'#6b7a8c',weight:2.5,opacity:.55,dashArray:'6 6'}).addTo(map);
+    else L.polyline(pts,{color:stops[i].probable?'#c9952e':'#0a8fc4',weight:3,opacity:.7,dashArray:'2 8'}).addTo(map)}}
   for(const n of DIARY)if(n.lat!=null)L.marker([n.lat,n.lon],{icon:L.divIcon({className:'',html:'<div class="sqmk"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).on('click',()=>openNote(n)).addTo(map);
   mkShip=L.marker([0,0],{icon:L.divIcon({className:'',html:'<div class="shipmk"><div class="rg"></div><div class="rg b"></div><div class="core"></div><div class="mklab" id="mkShipL"></div></div>',iconSize:[64,64],iconAnchor:[32,32]}),interactive:false,zIndexOffset:1000}).addTo(map);
   map.on('zoom',()=>{if(tilesOn&&!entering&&map.getZoom()<lzFromZ(ZT*1.45,map.getCenter().lat*D2R))exitTiles()});
@@ -905,7 +917,7 @@ function frame(now){
   sunL.target=ship;
   // home & ports
   homeDot.position.copy(place(home.lon*D2R,home.lat*D2R,0.002));homeDot.scale.setScalar(cam.z*0.06);
-  for(const {s,sp} of portDots){sp.position.copy(place(s.lon*D2R,s.lat*D2R,0.002));sp.scale.setScalar(cam.z*0.035)}
+  for(const {s,sp} of portDots){const past=stops.indexOf(s)<curIdx();sp.position.copy(place(s.lon*D2R,s.lat*D2R,0.002));sp.scale.setScalar(cam.z*(past?0.018:0.035));sp.material.opacity=past?0.5:1}
   shipPill.lon=pos.lon;shipPill.lat=pos.lat;{const txt=(V.shipLabel||'Our Ship')+(state.stop?` <small>${state.anchored?'anchored off ':state.mode==='inbound'?'arriving ':'at '}${state.stop.port}</small>`:'');if(shipPill._t!==txt){shipPill._t=txt;shipPill.el.firstChild.innerHTML='<span class="dot"></span>'+txt;shipPill.el._w=0}}
   renderer.render(scene,camera);
   layoutLabels();
