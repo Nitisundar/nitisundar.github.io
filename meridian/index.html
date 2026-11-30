@@ -741,7 +741,7 @@ function renderSheet(){
   const ph=(V.note&&V.note.photos||[]).map((u,i)=>`<img src="${esc(u)}" loading="lazy" data-i="${i}" alt="">`).join('');
   const note=V.note&&V.note.text?`<div class="sec"><h3>A note from the ship</h3><div class="note">${esc(V.note.text)}${ph?`<div class="photos n${Math.min((V.note.photos||[]).length,3)}">${ph}</div>`:''}<small>${V.note.date?fDay(new Date(V.note.date),tzS):''}</small></div></div>`:'';
   const hist=(V.history||[]).length?`<div class="sec"><h3>Past voyages</h3>${V.history.map(h=>`<div class="pv"><b>${esc(h.name)}</b><span>${esc(h.dates||'')}</span></div>`).join('')}<button class="btn wide ${showHistory?'on':''}" id="bHist">${showHistory?'Hide':'Show'} all our travels</button></div>`:'';
-  const ci=curIdx();const older=stops.slice(0,Math.max(0,ci-(st.mode==='sea'?1:0)));
+  const ci=curIdx();const older=stops.slice(0,Math.max(0,ci-(st.mode==='sea'||st.mode==='departed'?1:0)));
   const stopHtml=s=>{const isNow=(st.stop===s);return `<div class="st ${isNow?'now':''} ${s.probable?'prob':''}"><div class="n">${s.port||s.country}${s.port?` <em>${s.country}</em>`:''}${s.probable?'<span class="tag">Probable</span>':''}</div><div class="m">${stopLine(s,now)||(s.joined?'We joined the ship here':'Visited')}</div></div>`};
   const olderHtml=older.length?`<details class="older"><summary>Earlier ports (${older.length})</summary><div class="tl">${older.map(stopHtml).join('')}</div></details>`:'';
   // journey stats
