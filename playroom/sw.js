@@ -1,4 +1,4 @@
-const CACHE = 'playroom-v3';
+const CACHE = 'playroom-v4';
 const PRECACHE = ['./', './icon.png', './manifest.json'];
 
 self.addEventListener('install', (e) => {
