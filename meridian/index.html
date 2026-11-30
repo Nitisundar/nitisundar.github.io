@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Meridian</title>
 <meta name="description" content="Follow our ship across the world, live.">
-<meta name="theme-color" content="#04060b">
+<meta name="theme-color" content="#0b1220">
 <meta name="color-scheme" content="dark">
 <meta property="og:title" content="Meridian · Follow our ship">
 <meta property="og:description" content="See where our ship is right now and where it's heading next.">
@@ -21,8 +21,8 @@
 @font-face{font-family:Serif;src:url(assets/serif.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Serif;src:url(assets/serif-italic.woff2) format('woff2');font-style:italic;font-display:swap}
 :root{color-scheme:dark;
-  --bg:#04060b; --ink:#f4f8fd; --ink2:rgba(232,240,250,.82); --ink3:rgba(226,236,248,.62);
-  --line:rgba(255,255,255,.09); --glass:rgba(12,18,30,.58); --glass2:rgba(20,28,44,.55);
+  --bg:#0b1220; --ink:#f4f8fd; --ink2:rgba(232,240,250,.82); --ink3:rgba(226,236,248,.62);
+  --line:rgba(255,255,255,.14); --glass:rgba(32,44,66,.6); --glass2:rgba(20,28,44,.55);
   --sea:#7fe3ff; --gold:#f2c46d; --home:#ffb27a; --ok:#7ef0b8;
   --safeB:env(safe-area-inset-bottom,0px); --safeT:env(safe-area-inset-top,0px);
 }
@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas#gl:active{cursor:grabbing}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);box-shadow:0 20px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);box-shadow:0 12px 40px -18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
 
 /* labels */
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -152,7 +152,7 @@ body.tiles #brand{background:rgba(10,16,28,.72);backdrop-filter:blur(12px);-webk
 #lb .nv{position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:28px}
 #lb .pv2{left:10px}#lb .nx{right:10px}
 #toast span{display:block;margin:2px 0 0!important}
-#memo{position:fixed;left:14px;top:calc(98px + var(--safeT));z-index:5;width:min(330px,calc(100vw - 28px));display:none;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:20px;text-align:left;border-color:rgba(242,196,109,.38);background:linear-gradient(135deg,rgba(40,32,16,.72),rgba(12,18,30,.72));animation:memoIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+#memo{position:fixed;left:14px;top:calc(98px + var(--safeT));z-index:5;width:min(330px,calc(100vw - 28px));display:none;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:20px;text-align:left;border-color:rgba(242,196,109,.38);background:linear-gradient(135deg,rgba(64,52,28,.7),rgba(32,44,66,.7));animation:memoIn .7s cubic-bezier(.2,.9,.3,1.2) both}
 #memo.on{display:flex} body.tiles #memo{display:none}
 @keyframes memoIn{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
 #memo .th{position:relative;flex:none;width:58px;height:58px}
@@ -370,15 +370,15 @@ const earthMat=new THREE.ShaderMaterial({
     vec3 nc=texture2D(uNight,vUv).rgb;
     float w=texture2D(uWater,vUv).r;
     vec3 V=normalize(cameraPosition-vW);
-    vec3 col=dc*mix(0.46,1.14,day)*(0.94+0.2*max(d,0.0));
-    col=mix(col,col*vec3(0.8,0.9,1.12),(1.0-day)*0.5);
-    col+=vec3(1.0,0.82,0.52)*pow(nc,vec3(1.6))*1.3*(1.0-day);
+    vec3 col=dc*mix(0.66,1.36,day)*(1.0+0.1*max(d,0.0))+vec3(0.025,0.03,0.04);
+    col=mix(col,col*vec3(0.88,0.94,1.08),(1.0-day)*0.35);
+    col+=vec3(1.0,0.82,0.52)*pow(nc,vec3(1.6))*0.9*(1.0-day);
     float tw=exp(-pow((d-0.02)*7.0,2.0));col+=vec3(1.0,0.5,0.25)*0.06*tw;
     vec3 Hh=normalize(uSun+V);float sp=pow(max(dot(n,Hh),0.0),70.0)*w*(1.0-uMorph);
     col+=vec3(1.0,0.93,0.82)*sp*0.55*day;
     col+=vec3(0.04,0.08,0.14)*w*day*(1.0-uMorph)*pow(1.0-max(dot(n,V),0.0),2.0);
     float fr=pow(1.0-max(dot(n,V),0.0),3.0)*(1.0-uMorph);
-    col=mix(col,vec3(0.36,0.62,1.0)*(0.15+0.9*day),fr*0.6);
+    col=mix(col,vec3(0.45,0.7,1.0)*(0.45+0.8*day),fr*0.45);
     gl_FragColor=vec4(col,1.0);
   }`
 });
@@ -395,7 +395,7 @@ const atmMat=new THREE.ShaderMaterial({
 const atm=new THREE.Mesh(new THREE.SphereGeometry(1.14,96,64),atmMat);scene.add(atm);
 
 /* stars */
-if(tSky){tSky.colorSpace=THREE.SRGBColorSpace;const sky=new THREE.Mesh(new THREE.SphereGeometry(90,48,32),new THREE.MeshBasicMaterial({map:tSky,side:THREE.BackSide,color:0x6a7486,depthWrite:false}));scene.add(sky);window._sky=sky}
+if(tSky){tSky.colorSpace=THREE.SRGBColorSpace;const sky=new THREE.Mesh(new THREE.SphereGeometry(90,48,32),new THREE.MeshBasicMaterial({map:tSky,side:THREE.BackSide,color:0x8a94a6,depthWrite:false}));scene.add(sky);window._sky=sky}
 
 /* ============ lines (borders/coast/outlines) ============ */
 function lineMat(color,alpha,h,dash=0){
