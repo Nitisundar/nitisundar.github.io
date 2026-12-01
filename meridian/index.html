@@ -185,6 +185,18 @@ body.tiles #brand{background:rgba(10,16,28,.72);backdrop-filter:blur(12px);-webk
 .older summary::before{content:"▸ ";color:var(--sea)} .older[open] summary::before{content:"▾ "}
 .pill.past .in{font-size:12px;padding:4px 9px 4px 7px;opacity:.62;background:rgba(8,14,24,.45)} .pill.past .dot{width:6px;height:6px;background:rgba(255,255,255,.7)}
 .sqmk{width:16px;height:16px;margin:3px;border:3px solid #fff;background:#d9a441;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.stt{text-align:left;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.stt b{display:block;font-size:26px;font-weight:300;font-variant-numeric:tabular-nums}
+.stt span{font-size:12.5px;color:var(--ink3);line-height:1.35}
+.stt i{font-style:normal;color:var(--sea);margin-left:4px}
+.stt.on{border-color:rgba(127,227,255,.45);background:rgba(127,227,255,.1)}
+.slist{margin-top:10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:4px 14px}
+.sli{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.35}
+.sli:last-child{border-bottom:0}
+.sli em{font-style:normal;color:var(--ink2);font-size:14px}
+.sli small{display:block;color:var(--ink3);font-size:13px}
+.sli .no{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(127,227,255,.5);color:var(--sea);display:grid;place-items:center;font-size:12.5px;font-weight:600}
+.sli .fl{flex:none;font-size:24px;width:30px;text-align:center}
 /* toast */
 #toast{position:fixed;left:50%;top:calc(80px + var(--safeT));transform:translate(-50%,-10px);padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:all .35s;z-index:7;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -711,7 +723,13 @@ function stopLine(s,now){const tz=s.tz||'UTC';const bits=[];
 function compass(d){if(d==null)return '—';const n=['north','north-east','east','south-east','south','south-west','west','north-west'];return n[Math.round(((d%360)+360)%360/45)%8]+` (${Math.round(d)}°)`}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let lbI=0,LBP=[];function openLb(i,list){if(list)LBP=list;const P=LBP;lbI=i;const lb=$('#lb');lb.querySelector('img').src=P[i];lb.classList.add('on');lb.querySelector('.cnt').textContent=P.length>1?`${i+1} / ${P.length}`:'';lb.querySelectorAll('.nv').forEach(b=>b.style.display=P.length>1?'':'none')}
-let WX=null;
+let WX=null,statOpen=null;
+const ISO={"Singapore":"SG","Thailand":"TH","Philippines":"PH","Malaysia":"MY","Indonesia":"ID","India":"IN","Sri Lanka":"LK","Vietnam":"VN","China":"CN","Japan":"JP","South Korea":"KR","Taiwan":"TW","Brunei":"BN","Cambodia":"KH","Myanmar":"MM","Bangladesh":"BD","Australia":"AU","United Arab Emirates":"AE","Oman":"OM","Saudi Arabia":"SA","Qatar":"QA","Kuwait":"KW","Egypt":"EG","South Africa":"ZA","Netherlands":"NL","United Kingdom":"GB","United States of America":"US","Papua New Guinea":"PG","Timor-Leste":"TL","Pakistan":"PK","Iran":"IR","Iraq":"IQ","Kenya":"KE","Tanzania":"TZ","Mauritius":"MU","Maldives":"MV"};
+const flag=c=>ISO[c]?String.fromCodePoint(...[...ISO[c]].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'';
+function statList(ci,st){if(!statOpen)return '';const vis=stops.filter((s,i)=>i<ci||(i===ci&&st.mode==='port'));
+  if(statOpen==='ports')return `<div class="slist">${vis.map((s,i)=>{const tz=s.tz||'UTC';const a=s.arrive?fDay(new Date(s.arrive),tz):'';return `<button class="sli" data-p="${stops.indexOf(s)}"><span class="no">${i+1}</span><span><b>${esc(s.port)}</b> <em>${flag(s.country)} ${esc(s.country)}</em><small>${s.joined?'We joined the ship here':a?'Arrived '+a:''}${s===st.stop?(a||s.joined?' · ':'')+'here now':''}</small></span></button>`}).join('')}</div>`;
+  const by=[];for(const s of vis){let e=by.find(x=>x.c===s.country);if(!e){e={c:s.country,p:[]};by.push(e)}e.p.push(s.port)}
+  return `<div class="slist">${by.map(e=>`<div class="sli"><span class="fl">${flag(e.c)||'•'}</span><span><b>${esc(e.c)}</b><small>${e.p.map(esc).join(', ')}</small></span></div>`).join('')}</div>`}
 const WMO={0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Foggy',48:'Foggy',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 const wxWord=c=>WMO[c]||'Cloudy';
 const wxIcon=c=>c<=1?ICO.sun:c<=3?'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 15zM9 18l-1 3M13 18l-1 3M17 18l-1 3"/></svg>';
@@ -748,7 +766,7 @@ function renderSheet(){
   let nmDone=0;for(let i=1;i<stops.length;i++){const lg=legFor(stops[i-1].id,stops[i].id);if(!lg)continue;const n=lg.nm||Math.round(pathLen(lg.path)/NM);if(i<ci||(i===ci&&st.mode==='port'))nmDone+=n;else if(lg===st.leg)nmDone+=n*(st.f||0)}
   const ports=stops.filter((s,i)=>i<ci||(i===ci&&st.mode==='port')).length;const countries=new Set(stops.filter((s,i)=>i<ci||(i===ci&&st.mode==='port')).map(s=>s.country)).size;
   const joined=V.joined?Math.max(1,Math.floor((now-Date.parse(V.joined))/864e5)+1):null;
-  const stats=`<div class="sec"><h3>Our journey so far</h3><div class="stats"><div><b>${Math.round(nmDone).toLocaleString('en-IN')}</b><span>nautical miles<br>${Math.round(nmDone*1.852).toLocaleString('en-IN')} km</span></div>${joined?`<div><b>${joined}</b><span>days on board<br>since ${fDay(new Date(V.joined),tzH)}</span></div>`:''}<div><b>${ports}</b><span>ports</span></div><div><b>${countries}</b><span>countries</span></div></div></div>`;
+  const stats=`<div class="sec"><h3>Our journey so far</h3><div class="stats"><div><b>${Math.round(nmDone).toLocaleString('en-IN')}</b><span>nautical miles<br>${Math.round(nmDone*1.852).toLocaleString('en-IN')} km</span></div>${joined?`<div><b>${joined}</b><span>days on board<br>since ${fDay(new Date(V.joined),tzH)}</span></div>`:''}<button class="stt ${statOpen==='ports'?'on':''}" data-k="ports"><b>${ports}</b><span>ports <i>${statOpen==='ports'?'hide':'see list'}</i></span></button><button class="stt ${statOpen==='countries'?'on':''}" data-k="countries"><b>${countries}</b><span>countries <i>${statOpen==='countries'?'hide':'see list'}</i></span></button></div>${statList(ci,st)}</div>`;
   const diaryHtml=DIARY.length>1?`<div class="sec"><h3>Diary</h3>${DIARY.map((n,i)=>`<button class="dr" data-i="${i}">${(n.photos||[]).length?`<img src="${esc(n.photos[0])}" alt="">`:'<span class="dq"></span>'}<span><small>${n.date?fDay(new Date(n.date),tzS):''}</small>${esc(n.text)}</span></button>`).join('')}</div>`:'';
   const wx=WX?`<div class="wx">${wxIcon(WX.code)}<span><b>${Math.round(WX.t)}°C</b> · ${wxWord(WX.code)}${WX.wave!=null?` · Waves ${WX.wave.toFixed(1)} m`:''} · Wind ${Math.round(WX.wind)} km/h</span></div>`:'';
   const tlHtml=stops.slice(older.length).map(s=>{const isNow=(st.stop===s)||(st.mode==='inbound'&&st.stop===s);
@@ -780,6 +798,8 @@ function renderSheet(){
      <div class="foot">Updated ${fDay(new Date(V.updated),tzS)}, ${fTime(new Date(V.updated),tzS)} ship time · times are approximate</div>
    </div>`;
   const bf=$('#bFly');if(bf)bf.onclick=e=>{e.stopPropagation();flyToShip()};
+  document.querySelectorAll('.stt').forEach(b=>b.onclick=()=>{statOpen=statOpen===b.dataset.k?null:b.dataset.k;renderSheet()});
+  document.querySelectorAll('.sli[data-p]').forEach(b=>b.onclick=()=>{const s=stops[+b.dataset.p];flyTo(s.lon*D2R,s.lat*D2R,0.3,2000)});
   const bg=$('#bGps');if(bg)bg.onclick=()=>{const F=st.fix;flyTo(F.lon*D2R,F.lat*D2R,0.12,1800)};
   const bh=$('#bHist');if(bh)bh.onclick=()=>{showHistory=!showHistory;buildRoute();renderSheet();if(showHistory)flyTo(state.pos.lon,state.pos.lat,2.6,2000)};
   document.querySelectorAll('.photos img').forEach(im=>im.onclick=()=>openLb(+im.dataset.i,V.note.photos));
