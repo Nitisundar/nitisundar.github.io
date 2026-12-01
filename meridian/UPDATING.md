@@ -15,7 +15,10 @@ Nithya sends updates by voice or text (and GPS screenshots, photos). This file t
 ## voyage.json
 - `joined` — date the family joined the ship (stats count days from here).
 - `home` — Tamil Nadu, `Asia/Kolkata`. Times on the card show ship time and Tamil Nadu time.
+- `shipLabel` — "Maritime Valor" (shown on the ship marker).
 - `stops` — ports in order, oldest first. Each: `id, port, region, country, lat, lon, tz (IANA), arrive, depart, arriveApprox, departApprox, activity`.
+  - Waiting at anchor outside a port: set `arrive` (anchorage arrival), no `depart`, `activity: "Waiting for a berth"`, and `anchor: {lat, lon}` (from her GPS). When she berths, remove `anchor`, keep `arrive`, set `activity` (e.g. "Loading cargo") and add `depart` when known.
+  - Earlier ports with unknown dates simply have no `arrive`/`depart`; they appear under "Earlier ports" and in the ports/countries lists.
   - Unconfirmed next port: `{"id":"...","port":null,"country":"Indonesia","tz":"...","probable":true}` (no lat/lon). The globe outlines that country in gold from `assets/highlight.json` — regenerate that file for the new country (Natural Earth 10m outline, see below).
   - `probable: true` shows a "Probable" tag and a gold dotted route.
   - `joined: true` on the first stop.
@@ -26,6 +29,11 @@ Nithya sends updates by voice or text (and GPS screenshots, photos). This file t
 - `note` — the current note shown on the front card: `{text, date, photos:[...], lat, lon}`. `lat/lon` = where the ship was at that time (from the latest fix or the leg path).
 - `diary` — earlier notes, same shape. **When a new note arrives, move the old `note` into `diary`** (it becomes a small gold square on the globe).
 - `history` — finished voyages for "Show all our travels": `{name, dates, track:[[lon,lat],...]}`.
+
+## Open items (as of 1 Dec 2026)
+- Ship anchored off Tanjung Pelepas since ~24 Nov 22:00, waiting to berth; next port probably Indonesia (TBC).
+- "Bangar" (Philippines) location unconfirmed — placed at Bangar, La Union for now.
+- Dates for earlier ports to come. Sunset note + 3 photos are on the test link only (ask before adding to main).
 
 ## Photos
 Save to `photos/YYYY-MM-DD-N.jpg`: fix orientation, max 1600 px, JPEG quality ~80, **strip EXIF** (phones store GPS location in photos). Up to 3 per note.
