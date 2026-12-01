@@ -261,6 +261,8 @@ body.tara .lb.t, body.tara .lb.s{display:none}
 
 <script src="assets/leaflet.js"></script>
 <script>
+window.__inst=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__inst=e;var b=document.getElementById('bInst');if(b&&!window.__asApp)b.style.display='';});
+window.__asApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
 setTimeout(function(){var l=document.getElementById('load');if(l&&!l.classList.contains('gone')){var p=l.querySelector('p');p.style.letterSpacing='.05em';p.style.textTransform='none';p.style.fontSize='14px';p.style.lineHeight='1.5';p.style.maxWidth='300px';p.style.margin='14px auto 22px';p.style.color='rgba(226,236,248,.7)';p.textContent=location.protocol==='https:'?'Still loading... please check your internet connection and try again.':'Meridian needs to be opened from its web link. It cannot run as a file opened on the phone.';}},12000);
 </script>
 <script type="module">
@@ -707,8 +709,8 @@ const fsOK=document.documentElement.requestFullscreen||document.documentElement.
 const asApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
 if(!fsOK||asApp)$('#bFs').style.display='none';
 // "Install" button: only in the browser, only when the phone says Meridian can be installed as a real app
-let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!asApp)$('#bInst').style.display=''});
-$('#bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('#bInst').style.display='none'};
+if(window.__inst&&!asApp)$('#bInst').style.display='';
+$('#bInst').onclick=async()=>{const ev=window.__inst;if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}window.__inst=null;$('#bInst').style.display='none'};
 addEventListener('appinstalled',()=>{$('#bInst').style.display='none';toast('<b>Meridian installed</b><span>Open it from your home screen</span>')});
 $('#bFs').onclick=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}};
 const fsIn='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fsOut='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
