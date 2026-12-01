@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T12:25:00+08:00",
+  "updated": "2026-12-01T22:27:00+08:00",
   "shipLabel": "Maritime Valor",
   "home": {
     "name": "Tamil Nadu",
@@ -65,11 +65,9 @@
       "tz": "Asia/Kuala_Lumpur",
       "arrive": "2026-11-24T22:00:00+08:00",
       "arriveApprox": true,
-      "activity": "Waiting for a berth",
-      "anchor": {
-        "lat": 1.2696,
-        "lon": 103.584
-      }
+      "activity": "Loading cargo",
+      "depart": "2026-12-02T22:00:00+08:00",
+      "departApprox": true
     },
     {
       "id": "idn",
