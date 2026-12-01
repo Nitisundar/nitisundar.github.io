@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T22:27:00+08:00",
+  "updated": "2026-12-02T01:28:00+08:00",
   "shipLabel": "Maritime Valor",
   "home": {
     "name": "Tamil Nadu",
@@ -301,6 +301,14 @@
       "t": "2026-11-26T17:18:15+08:00",
       "lat": 1.2695568,
       "lon": 103.5839966,
+      "sog_kn": 0.0,
+      "cog": null,
+      "src": "GPS screenshot"
+    },
+    {
+      "t": "2026-12-02T01:28:06+08:00",
+      "lat": 1.3575619,
+      "lon": 103.5408354,
       "sog_kn": 0.0,
       "cog": null,
       "src": "GPS screenshot"
