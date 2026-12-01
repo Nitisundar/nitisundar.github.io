@@ -242,6 +242,7 @@ body.tara .lb.t, body.tara .lb.s{display:none}
   <div id="tools">
     <button class="ib glass" id="bView" title="Globe / Map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span id="bViewL">Flat map</span></button>
     
+    <button class="ib glass" id="bInst" style="display:none" title="Install app"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>Install</span></button>
     <button class="ib glass" id="bFs" title="Full screen"><svg viewBox="0 0 24 24" id="fsIco"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
   </div>
 </div>
@@ -703,7 +704,12 @@ function taraHome(){tcard('🇮🇳','Home','This is home! '+home.name+', in Ind
 let morphTarget=0;
 $('#bView').onclick=()=>{morphTarget=morphTarget?0:1;$('#bView').classList.toggle('on',!!morphTarget);$('#bViewL').textContent=morphTarget?'Globe':'Flat map';if(morphTarget&&cam.z>2.6)cam.z=2.6;toast(morphTarget?'<b>Flat map</b>':'<b>Globe</b>')};
 const fsOK=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
-if(!fsOK)$('#bFs').style.display='none';
+const asApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
+if(!fsOK||asApp)$('#bFs').style.display='none';
+// "Install" button: only in the browser, only when the phone says Meridian can be installed as a real app
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!asApp)$('#bInst').style.display=''});
+$('#bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('#bInst').style.display='none'};
+addEventListener('appinstalled',()=>{$('#bInst').style.display='none';toast('<b>Meridian installed</b><span>Open it from your home screen</span>')});
 $('#bFs').onclick=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}};
 const fsIn='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fsOut='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
 const fsChange=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIco').innerHTML=on?fsOut:fsIn;$('#bFs').classList.toggle('on',on);setTimeout(resize,120)};
