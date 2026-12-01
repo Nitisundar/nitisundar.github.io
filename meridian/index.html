@@ -655,17 +655,18 @@ addEventListener('resize',resize);
 const pts=new Map();let drag=null,lastTap=0,pinch0=null;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});fly=null;
   if(pts.size===1)drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),moved:0};
-  if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null}});
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null;autoTuck()}});
 canvas.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2&&pinch0){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);cam.z=clamp(pinch0.z*pinch0.d/d,0.012,cam.morph>0.5?3.2:6);return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
     const k=2*Math.tan(camera.fov*D2R/2)*Math.min(cam.z,2.2)/innerHeight;const cl=cam.morph>0.5?1:Math.max(Math.cos(cam.lat),0.25);
+    if(drag.moved>14)autoTuck();
     const dl=-dx*k/cl,dp=dy*k;cam.lon=wrap(cam.lon+dl);cam.lat=clamp(cam.lat+dp,-1.35,1.35);cam.vlon=dl;cam.vlat=dp;}});
 const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null;
   if(drag&&drag.moved<8&&performance.now()-drag.t<400){const now=performance.now();if(now-lastTap<300){dblTap(e)}else tap(e);lastTap=now;cam.vlon=cam.vlat=0}
   drag=null};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
-canvas.addEventListener('wheel',e=>{e.preventDefault();fly=null;cam.z=clamp(cam.z*Math.exp(e.deltaY*0.0012),0.012,cam.morph>0.5?3.2:6)},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();fly=null;autoTuck();cam.z=clamp(cam.z*Math.exp(e.deltaY*0.0012),0.012,cam.morph>0.5?3.2:6)},{passive:false});
 function pick(e){const r=new THREE.Raycaster();const ndc=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);r.setFromCamera(ndc,camera);
   if(cam.morph<0.02){const s=new THREE.Sphere(new THREE.Vector3(),1);const p=r.ray.intersectSphere(s,new THREE.Vector3());if(!p)return null;return [Math.atan2(p.x,p.z),Math.asin(clamp(p.y,-1,1))]}
   if(cam.morph>0.98){const pl=new THREE.Plane(new THREE.Vector3(0,0,1),0);const p=r.ray.intersectPlane(pl,new THREE.Vector3());if(!p||Math.abs(p.x)>Math.PI||Math.abs(p.y)>Math.PI/2)return null;return [p.x,p.y]}return null}
@@ -810,7 +811,8 @@ function renderSheet(){
   const plain=h=>h.replace(/<b>(\w)<\/b>/g,'$1 ').trim();
   $('#peek').innerHTML=`<span class="pd"></span><span class="pt">${title}</span>${countV?`<span class="pr">${countK.replace(' in','')} ${plain(countV)}</span>`:''}<svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;flex:none;opacity:.7"><path d="M6 15l6-6 6 6"/></svg>`;
 }
-function setSheet(m){const sh=$('#sheet');sh.classList.remove('open','min');if(m)sh.classList.add(m);try{localStorage.setItem('meridian-sheet',m==='open'?'':m)}catch(e){}renderSheet();setTimeout(resize,30);setTimeout(resize,650)}
+function autoTuck(){const sh=$('#sheet');if(!sh.classList.contains('min')&&!document.body.classList.contains('tara'))setSheet('min',true)}
+function setSheet(m,auto){const sh=$('#sheet');sh.classList.remove('open','min');if(m)sh.classList.add(m);if(!auto)try{localStorage.setItem('meridian-sheet',m==='open'?'':m)}catch(e){}renderSheet();setTimeout(resize,30);setTimeout(resize,650)}
 {const sh=$('#sheet');let g=null;
  const down=e=>{g={y:e.clientY,t:performance.now()};e.currentTarget.setPointerCapture(e.pointerId)};
  const upH=e=>{if(!g)return;const dy=e.clientY-g.y;const mode=sh.classList.contains('open')?'open':sh.classList.contains('min')?'min':'';
@@ -842,6 +844,7 @@ function initMap(){
   for(const n of DIARY)if(n.lat!=null)L.marker([n.lat,n.lon],{icon:L.divIcon({className:'',html:'<div class="sqmk"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).on('click',()=>openNote(n)).addTo(map);
   mkShip=L.marker([0,0],{icon:L.divIcon({className:'',html:'<div class="shipmk"><div class="rg"></div><div class="rg b"></div><div class="core"></div><div class="mklab" id="mkShipL"></div></div>',iconSize:[64,64],iconAnchor:[32,32]}),interactive:false,zIndexOffset:1000}).addTo(map);
   map.on('zoom',()=>{if(tilesOn&&!entering&&map.getZoom()<lzFromZ(ZT*1.45,map.getCenter().lat*D2R))exitTiles()});
+  map.on('dragstart zoomstart',()=>{if(!entering)autoTuck()});
   map.on('click',e=>{const n=countryAt(e.latlng.lng*D2R,e.latlng.lat*D2R);if(document.body.classList.contains('tara'))taraCountry(n,[e.latlng.lng*D2R,e.latlng.lat*D2R]);else if(n)toast(`<b>${esc(NAMEFIX[n]||n)}</b>`)});
 }
 function enterTiles(){
