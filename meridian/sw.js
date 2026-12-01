@@ -1,4 +1,4 @@
-const C='meridian-v4';
+const C='meridian-v5';
 const CORE=['./','index.html','manifest.webmanifest','assets/three.min.js','assets/leaflet.js','assets/leaflet.css','assets/world.json','assets/countries.json','assets/highlight.json','assets/earth-blue-marble.jpg','assets/earth-night.jpg','assets/earth-water.png','assets/night-sky.png','assets/inter.woff2','assets/serif.woff2','assets/serif-italic.woff2','assets/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('meridian-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
