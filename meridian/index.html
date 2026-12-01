@@ -477,7 +477,7 @@ function compute(now){
       else Object.assign(state,{mode:'inbound',stop:s,next:s,from:prev||null,pos:{lon:s.lon*D2R,lat:s.lat*D2R},eta:arr,f:0.97});
       break;
     }
-    if(arr&&t>=arr&&(!dep||t<dep)){Object.assign(state,{mode:'port',stop:s,next:stops[i+1]||null,pos:{lon:s.lon*D2R,lat:s.lat*D2R},since:arr,etd:dep});break;}
+    if(arr&&t>=arr&&(!dep||t<dep)){const an=s.anchor;Object.assign(state,{mode:'port',stop:s,next:stops[i+1]||null,pos:an?{lon:an.lon*D2R,lat:an.lat*D2R}:{lon:s.lon*D2R,lat:s.lat*D2R},since:arr,etd:dep,anchored:!!an});break;}
     if(dep&&t>=dep){const n=stops[i+1];
       if(!n)  {Object.assign(state,{mode:'port',stop:s,pos:{lon:s.lon*D2R,lat:s.lat*D2R}});break;}
       if(!n.arrive||n.lat==null){Object.assign(state,{mode:'departed',stop:null,from:s,next:n,pos:{lon:s.lon*D2R,lat:s.lat*D2R},since:dep});break;}
@@ -501,7 +501,7 @@ function projFrac(p,lon,lat){ // fraction along path nearest to point
   return {f:bf,off:best,L}}
 function applyFix(t){
   const F=FIXES.filter(f=>f.ts<=t+6e5).pop();state.fix=F||null;if(!F)return;
-  const age=t-F.ts;state.fixAge=age;if(age>36*3600e3){state.fix=null;return}
+  const age=t-F.ts;state.fixAge=age;if(age>36*3600e3||(state.mode==='port'&&state.stop&&state.stop.anchor&&F.ts<Date.parse(state.stop.anchor.since||0))){state.fix=null;return}
   const sog=F.sog_kn||0,lat=F.lat*D2R,lon=F.lon*D2R;let pos={lon,lat};
   const leg=state.leg||(state.mode==='port'||state.mode==='departed'?null:null)||(state.next&&state.from&&legFor(state.from.id,state.next.id));
   const hrs=Math.min(Math.max(age,0)/3600e3,6);
@@ -727,7 +727,7 @@ function renderSheet(){
     const d=new Date(st.eta);when=`${st.stop.arriveApprox?'About ':''}${fTime(d,tzS)} ${dayWord(d,tzS,now)} · ${fTime(d,tzH)} in ${home.name}`}
   else if(st.mode==='port'){chip='In port';title=st.stop.port;sub=`${st.stop.region?st.stop.region+', ':''}${st.stop.country}${st.stop.activity?' · '+st.stop.activity:''}`;
     if(st.etd){countK='Departs in';countV=dur(st.etd-now);const d=new Date(st.etd);when=`${st.stop.departApprox?'Likely ':''}${dayWord(d,tzS,now)}, ${fTime(d,tzS)} ship time`;prog=st.since?clamp((now-st.since)/(st.etd-st.since),0,1):null}
-    else{countK='Alongside for';countV=st.since?dur(now-st.since):'—'}}
+    else{countK=st.anchored?'At anchor for':'In port for';countV=st.since?dur(now-st.since):'—'}}
   else if(st.mode==='sea'){chip='At sea';title=st.next.port||st.next.country;sub=`Bound for ${st.next.port?st.next.country:'port to be confirmed'} · from ${st.from.port}`;countK='Arriving in';countV=dur(st.eta-now);prog=st.f;
     const d=new Date(st.eta);when=`About ${fTime(d,tzS)} ${dayWord(d,tzS,now)} · ${fTime(d,tzH)} in ${home.name}`}
   else{chip='At sea';title=st.next.country;sub=`Sailing from ${st.from.port} · port to be confirmed`;countK='At sea for';countV=dur(now-st.since)}
