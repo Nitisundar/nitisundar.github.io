@@ -316,6 +316,13 @@
     body{ background:#fff; padding:0; }
     .rep-hero,.rep-stat,.rep-track i,.rep-wbar,.rep-foot,.rep-jrow,.rep-statn,.rep-jbig{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
+  .morebar{display:flex; gap:10px; align-items:center; margin-top:12px;}
+  .morebtn{flex:1; border:1.5px dashed var(--sage-line); background:transparent; color:var(--pine); border-radius:12px; padding:12px; font-family:'Nunito'; font-weight:800; font-size:14px; cursor:pointer;}
+  .morebtn:disabled{opacity:.65; cursor:default; border-style:solid;}
+  .morebtn:active{background:var(--sage);}
+  .clearextra{background:none; border:none; color:var(--ink-soft); font-weight:800; font-size:12.5px; cursor:pointer; font-family:'Nunito';}
+  .xbonus{background:none; border:none; color:var(--ink-soft); font-weight:800; font-size:13px; cursor:pointer; font-family:'Nunito'; padding:2px 4px;}
+  [data-theme="dark"] .morebtn{border-color:#3C392F;}
   /* Nav */
   nav{
     position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,.92); backdrop-filter:blur(12px);
@@ -728,7 +735,7 @@ const DEFAULT_FLOOR = [
 /* ---------- state ---------- */
 let S = null;
 const todayKey = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
-function blankDay(){ return {floor:[], build:[], reps:{}}; }
+function blankDay(){ return {floor:[], build:[], reps:{}, extras:[]}; }
 const cloneEx = e => JSON.parse(JSON.stringify(e));
 function allowedEq(eq, equip){ return eq==='none' || (eq==='bands'&&equip.bands) || (eq==='dumbbell'&&equip.dumbbell); }
 function rebuildLadders(){
@@ -891,37 +898,64 @@ function renderFloor(){
   $('#floorDone').classList.toggle('show', pct===100);
 }
 
+let _extraReg={};
+function buildBx(ex, d, isExtra){
+  const lv = ex.levels[ex.cur];
+  const on = d.build.includes(ex.id);
+  const bsec = parseTime(lv.tg);
+  const col = catColor(ex.cat);
+  const rv = (d.reps||{})[ex.id];
+  const el = document.createElement('div');
+  el.className = 'bx'+(on?' done':'')+(isExtra?' bonusbx':'');
+  el.innerHTML = `<div class="box" style="margin-top:2px;${on?`background:${col};border-color:${col}`:`border-color:${col}66`}">${on?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:1;transform:scale(1)"><path d="M20 6 9 17l-5-5"/></svg>':''}</div>
+    <div style="min-width:0">
+      <div class="cat" style="color:${col}">${isExtra?'Bonus · '+ex.cat:ex.cat+' · Lvl '+(ex.cur+1)}</div>
+      <div class="nm">${lv.nm}</div>
+      <div class="cue">${lv.cue}</div>
+      ${(!isExtra && ex.variants&&ex.variants.length>1)?`<button class="swlink">⇄ swap exercise</button>`:''}
+    </div>
+    <div class="right"><span class="tgt2" style="background:${col}1A; color:${col}">${isExtra?lv.tg:targetStr(ex)}</span><button class="reps reps-b${rv!=null?' set':''}" style="${rv!=null?`background:${col}; color:#fff`:''}">${rv!=null?`💪 ${rv}`:'＋ reps'}</button><a class="yt" href="${yt(lv.nm)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ how to</a>${bsec!=null?`<button class="tm tm-b">⏱ ${isExtra?bsec:exGoal(ex)}s</button>`:''}${isExtra?'<button class="xbonus" title="remove">✕</button>':''}</div>`;
+  if(bsec!=null){ el.querySelector('.tm-b').onclick=e=>{ e.stopPropagation(); openTimer(isExtra?bsec:exGoal(ex), lv.nm); }; }
+  el.querySelector('.reps-b').onclick=e=>{ e.stopPropagation(); openReps(ex.id); };
+  const _sl=el.querySelector('.swlink'); if(_sl) _sl.onclick=e=>{ e.stopPropagation(); openSwap(ex.id); };
+  const _xb=el.querySelector('.xbonus'); if(_xb) _xb.onclick=e=>{ e.stopPropagation(); removeExtra(ex.id); };
+  el.onclick = ()=>{
+    const i = d.build.indexOf(ex.id);
+    if(i>=0){ d.build.splice(i,1); delete d.reps[ex.id]; } else d.build.push(ex.id);
+    save(); renderBuild(); renderTop();
+  };
+  return el;
+}
+function extraPool(){
+  const eq=S.equip||{bands:true,dumbbell:true};
+  const plan=todayPlan();
+  const allCats=['Push','Pull','Legs','Glutes','Shoulders','Core'];
+  const pool=[]; const seen=new Set();
+  const slug=s=>s.replace(/[^a-zA-Z0-9]+/g,'').slice(0,24);
+  const add=(cat,mv)=>{ if(!mv) return; const key=cat+'|'+mv.nm; if(seen.has(key)) return; seen.add(key); pool.push({id:'x:'+cat+':'+slug(mv.nm), cat, cur:0, levels:[{nm:mv.nm,tg:mv.tg,cue:mv.cue}]}); };
+  planExercises(plan).forEach(ex=>{ const lv=ex.levels[ex.cur]; if(lv) seen.add(ex.cat+'|'+lv.nm); });
+  allCats.filter(c=>!plan.cats.includes(c)).forEach(c=>{ const ex=S.ex.find(e=>e.cat===c); if(ex) add(c, ex.levels[ex.cur]); });
+  allCats.forEach(c=>{ const ex=S.ex.find(e=>e.cat===c); if(!ex||!ex.variants) return; ex.variants.forEach(v=>{ const allowed=(v.all||[]).filter(l=>allowedEq(l.eq||'none',eq)); if(allowed[0]) add(c, allowed[0]); }); });
+  return pool;
+}
+function addMore(){ const d=day(); if(!d.extras) d.extras=[]; const pool=extraPool(); const next=pool.find(p=>!d.extras.includes(p.id)); if(!next){ toast('That\u2019s everything for today 💪'); return; } d.extras.push(next.id); save(); renderBuild(); renderTop(); toast('Added '+next.levels[0].nm); }
+function removeExtra(id){ const d=day(); d.extras=(d.extras||[]).filter(x=>x!==id); const bi=d.build.indexOf(id); if(bi>=0) d.build.splice(bi,1); if(d.reps) delete d.reps[id]; save(); renderBuild(); renderTop(); }
+function clearExtras(){ const d=day(); (d.extras||[]).forEach(id=>{ const bi=d.build.indexOf(id); if(bi>=0) d.build.splice(bi,1); if(d.reps) delete d.reps[id]; }); d.extras=[]; save(); renderBuild(); renderTop(); }
 function renderBuild(){
   const d = day(); const wrap = $('#buildList'); wrap.innerHTML='';
   const plan = todayPlan();
   if(plan.cats.length===0){ wrap.innerHTML='<div class="restday">Rest day — enjoy it. Just the Floor today. 🌿</div>'; return; }
   wrap.insertAdjacentHTML('beforeend', `<div class="focuschip">Today's focus · ${plan.label}</div>`);
-  planExercises(plan).forEach(ex=>{
-    const lv = ex.levels[ex.cur];
-    const on = d.build.includes(ex.id);
-    const bsec = parseTime(lv.tg);
-    const col = catColor(ex.cat);
-    const rv = (d.reps||{})[ex.id];
-    const el = document.createElement('div');
-    el.className = 'bx'+(on?' done':'');
-    el.innerHTML = `<div class="box" style="margin-top:2px;${on?`background:${col};border-color:${col}`:`border-color:${col}66`}">${on?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:1;transform:scale(1)"><path d="M20 6 9 17l-5-5"/></svg>':''}</div>
-      <div style="min-width:0">
-        <div class="cat" style="color:${col}">${ex.cat} · Lvl ${ex.cur+1}</div>
-        <div class="nm">${lv.nm}</div>
-        <div class="cue">${lv.cue}</div>
-        ${(ex.variants&&ex.variants.length>1)?`<button class="swlink">⇄ swap exercise</button>`:''}
-      </div>
-      <div class="right"><span class="tgt2" style="background:${col}1A; color:${col}">${targetStr(ex)}</span><button class="reps reps-b${rv!=null?' set':''}" style="${rv!=null?`background:${col}; color:#fff`:''}">${rv!=null?`💪 ${rv}`:'＋ reps'}</button><a class="yt" href="${yt(lv.nm)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ how to</a>${bsec!=null?`<button class="tm tm-b">⏱ ${exGoal(ex)}s</button>`:''}</div>`;
-    if(bsec!=null){ el.querySelector('.tm-b').onclick=e=>{ e.stopPropagation(); openTimer(exGoal(ex), lv.nm); }; }
-    el.querySelector('.reps-b').onclick=e=>{ e.stopPropagation(); openReps(ex.id); };
-    const _sl=el.querySelector('.swlink'); if(_sl) _sl.onclick=e=>{ e.stopPropagation(); openSwap(ex.id); };
-    el.onclick = ()=>{
-      const i = d.build.indexOf(ex.id);
-      if(i>=0){ d.build.splice(i,1); delete d.reps[ex.id]; } else d.build.push(ex.id);
-      save(); renderBuild(); renderTop();
-    };
-    wrap.appendChild(el);
-  });
+  planExercises(plan).forEach(ex=> wrap.appendChild(buildBx(ex,d,false)));
+  const pool = extraPool();
+  _extraReg = {}; pool.forEach(p=> _extraReg[p.id]=p);
+  (d.extras||[]).map(id=>_extraReg[id]).filter(Boolean).forEach(ex=> wrap.appendChild(buildBx(ex,d,true)));
+  const remaining = pool.filter(p=> !((d.extras||[]).includes(p.id))).length;
+  const bar=document.createElement('div'); bar.className='morebar';
+  bar.innerHTML = `<button class="morebtn" id="moreBtn"${remaining===0?' disabled':''}>${remaining===0?'That\u2019s everything for today 💪':'＋ Give me more'}</button>${(d.extras&&d.extras.length)?'<button class="clearextra" id="clearExtraBtn">clear extras</button>':''}`;
+  wrap.appendChild(bar);
+  const mb=document.getElementById('moreBtn'); if(mb && remaining>0) mb.onclick=addMore;
+  const ce=document.getElementById('clearExtraBtn'); if(ce) ce.onclick=clearExtras;
 }
 
 function renderLevels(){
@@ -1198,7 +1232,7 @@ function openReps(exId, dateKey){
   const dk = dateKey || todayKey();
   repEx=exId; repDate=dk;
   if(!S.log[dk]) S.log[dk]=blankDay();
-  const ex=S.ex.find(x=>x.id===exId); const lv=ex.levels[ex.cur]; const cur=(S.log[dk].reps||{})[exId];
+  const ex=S.ex.find(x=>x.id===exId) || _extraReg[exId]; const lv=ex.levels[ex.cur]; const cur=(S.log[dk].reps||{})[exId];
   const isToday = dk===todayKey();
   $('#repTitle').textContent=lv.nm;
   $('#repSub').textContent = isToday ? ('Aim: '+targetStr(ex)+' — log what you actually did') : ('Editing '+new Date(dk+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}));
