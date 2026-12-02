@@ -802,12 +802,12 @@ const day = () => S.log[todayKey()];
 
 const WEEKPLAN={
   0:{label:'Rest',cats:[]},
-  1:{label:'Full body',cats:['Push','Pull','Legs','Glutes']},
-  2:{label:'Upper & core',cats:['Shoulders','Core','Push','Pull']},
-  3:{label:'Lower & core',cats:['Legs','Glutes','Shoulders','Core']},
-  4:{label:'Full body',cats:['Push','Pull','Legs','Glutes']},
-  5:{label:'Upper & core',cats:['Shoulders','Core','Push','Pull']},
-  6:{label:'Lower & core',cats:['Legs','Glutes','Shoulders','Core']}
+  1:{label:'Full body',cats:['Push','Pull','Legs','Glutes','Core']},
+  2:{label:'Upper & core',cats:['Push','Pull','Shoulders','Core','Legs']},
+  3:{label:'Lower & core',cats:['Legs','Glutes','Shoulders','Core','Pull']},
+  4:{label:'Full body',cats:['Push','Pull','Legs','Glutes','Shoulders']},
+  5:{label:'Upper & glutes',cats:['Push','Pull','Shoulders','Core','Glutes']},
+  6:{label:'Lower & shoulders',cats:['Legs','Glutes','Shoulders','Core','Push']}
 };
 const todayPlan = () => WEEKPLAN[new Date().getDay()];
 function planExercises(plan){ return S.ex.filter(e=> plan.cats.includes(e.cat) || (e.cat==='Custom' && plan.cats.length>0)); }
