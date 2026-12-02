@@ -745,9 +745,10 @@ function rebuildLadders(){
   });
 }
 
+function freshState(){ return {ex:DEFAULT_EX.map(cloneEx), floor:DEFAULT_FLOOR.map(f=>({...f})), log:{}, bestStreak:0, equip:null, ver:2, _owner:null}; }
 async function load(){
   S = await Store.get(KEY);
-  if(!S){ S = {ex:DEFAULT_EX.map(cloneEx), floor:DEFAULT_FLOOR.map(f=>({...f})), log:{}, bestStreak:0, equip:null, ver:2}; }
+  if(!S){ S = freshState(); }
   // upgrade older saves to equipment-aware ladders (keep logs + custom moves)
   if(S.ver!==2){
     const customs=(S.ex||[]).filter(e=>e.custom).map(c=>({id:c.id,cat:c.cat,custom:true,cur:0,all:(c.all||c.levels||[]).map(l=>({nm:l.nm,tg:l.tg,cue:l.cue,eq:'none'})),levels:(c.all||c.levels||[]).map(l=>({nm:l.nm,tg:l.tg,cue:l.cue}))}));
@@ -1286,11 +1287,19 @@ async function pullRemote(){
     const ref=fb.db.collection('rise').doc(fbUser.uid);
     const snap=await ref.get();
     if(snap.exists && snap.data() && snap.data().state){
-      S=snap.data().state;
+      S=snap.data().state; S._owner=fbUser.uid;
       const t=todayKey(); if(!S.log[t]) S.log[t]=blankDay();
       Object.keys(S.log).forEach(k=>{ if(!S.log[k].reps) S.log[k].reps={}; });
       await Store.set(KEY,S); markSynced(); rerenderAll(); toast('Synced from cloud ☁');
-    } else { await ref.set({state:S, updated:Date.now()}); markSynced(); toast('Backed up to cloud ☁'); }
+    } else {
+      if(S._owner && S._owner!==fbUser.uid){
+        S=freshState(); rebuildLadders();
+        const t2=todayKey(); if(!S.log[t2]) S.log[t2]=blankDay();
+        await Store.set(KEY,S); rerenderAll();
+        if(!S.equip && typeof showEquip==='function') showEquip();
+      }
+      S._owner=fbUser.uid;
+      await ref.set({state:S, updated:Date.now()}); markSynced(); toast('Backed up to cloud \u2601'); }
   }catch(e){ console.warn('pull failed', e); toast('Sync unavailable right now'); }
 }
 function scheduleRemotePush(){ if(!fb||!fbUser) return; clearTimeout(pushT); pushT=setTimeout(()=>{ fb.db.collection('rise').doc(fbUser.uid).set({state:S, updated:Date.now()}).then(markSynced).catch(()=>{}); }, 800); }
