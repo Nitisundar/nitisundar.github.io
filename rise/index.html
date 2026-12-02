@@ -47,6 +47,12 @@
   [data-theme="dark"] .rm{ background:#3A241C; }
   [data-theme="dark"] .toast{ background:#33302A; color:#fff; }
   [data-theme="dark"] .addbtn{ border-color:#3C392F; }
+  [data-theme="dark"] .jrow{ border-bottom-color:#2C2A23; }
+  .jrow{padding:13px 0; border-bottom:1px solid #F0EEE9;}
+  .jrow:last-child{border-bottom:none; padding-bottom:0;}
+  .jnm{font-weight:800; font-size:13.5px;}
+  .jspark{width:100%; height:54px; display:block; margin:9px 0 7px;}
+  .jcap{font-size:12px; font-weight:700; color:var(--ink-soft);}
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; padding:0;}
   body{
@@ -262,6 +268,54 @@
   .swopt span{display:block; font-size:12px; font-weight:700; color:var(--ink-soft); margin-top:2px;}
   .swopt.on{border-color:var(--pine); background:var(--sage);}
   .swopt:disabled{opacity:.5; cursor:default;}
+  /* ---- report ---- */
+  #reportView{position:fixed; inset:0; z-index:100; background:#fff; overflow:auto; -webkit-overflow-scrolling:touch;}
+  #reportView.hidden{display:none;}
+  .rep-bar{position:sticky; top:0; display:flex; gap:10px; padding:12px 16px; background:#fff; border-bottom:1px solid #eee; z-index:2;}
+  .rep-bar button{flex:1; padding:14px; border:none; border-radius:12px; font-family:'Nunito'; font-weight:800; font-size:15px; cursor:pointer;}
+  #repPrint{background:#3E6B5E; color:#fff;}
+  #repClose{background:#F0EEE9; color:#333;}
+  .rep-body{max-width:640px; margin:0 auto; padding:24px 22px 60px; color:#20302A; background:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .rep-hero{text-align:center; padding:30px 18px; border-radius:24px; background:linear-gradient(135deg,#F2705B,#E2698E,#7C6CE0,#3D8FD1); color:#fff; margin-bottom:18px;}
+  .rep-logo{font-family:'Fraunces'; font-weight:600; font-size:26px;}
+  .rep-title{font-family:'Fraunces'; font-weight:600; font-size:42px; line-height:1.02; margin:8px 0 8px;}
+  .rep-date{font-weight:800; font-size:14px; opacity:.92;}
+  .rep-cheer{font-family:'Fraunces'; font-size:25px; font-weight:500; line-height:1.35; text-align:center; color:#2E4F45; margin:8px 6px 20px;}
+  .rep-note{text-align:center; font-weight:700; font-size:13.5px; color:#7C8A82; margin:-8px 0 20px;}
+  .rep-section{font-weight:900; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#8FA097; margin:30px 0 14px; border-bottom:2px solid #eee; padding-bottom:9px;}
+  .rep-stats{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .rep-stat{border:2px solid; border-radius:18px; padding:18px 12px; text-align:center;}
+  .rep-statn{font-family:'Fraunces'; font-size:40px; font-weight:600; line-height:1;}
+  .rep-statl{font-weight:800; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:#6B7A72; margin-top:7px;}
+  .rep-bar-row{margin:15px 0;}
+  .rep-bar-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+  .rep-bar-top b{font-size:17px;}
+  .rep-bar-top span{font-weight:700; color:#8794A0; font-size:12.5px; text-align:right;}
+  .rep-track{height:15px; background:#EEF2F0; border-radius:99px; overflow:hidden;}
+  .rep-track i{display:block; height:100%; border-radius:99px;}
+  .rep-jrow{margin:14px 0; padding:16px 18px; background:#FAF8F4; border-radius:16px;}
+  .rep-jrow b{font-size:16px;}
+  .rep-jline{display:flex; align-items:center; gap:12px; margin-top:8px; flex-wrap:wrap;}
+  .rep-jbig{font-family:'Fraunces'; font-size:36px; font-weight:600; line-height:1;}
+  .rep-jarrow{font-size:24px; color:#C7C2B8; font-weight:800;}
+  .rep-jnote{font-weight:700; color:#8794A0; font-size:12.5px; margin-left:auto;}
+  .rep-week{display:flex; align-items:flex-end; gap:8px; height:130px; padding:10px 0;}
+  .rep-wcol{flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; height:100%; justify-content:flex-end;}
+  .rep-wbar{width:100%; background:linear-gradient(180deg,#7C6CE0,#3D8FD1); border-radius:8px 8px 3px 3px; min-height:6px;}
+  .rep-wnum{font-family:'Fraunces'; font-size:15px; font-weight:600; color:#4A5A52;}
+  .rep-wcol > span{font-size:11px; font-weight:800; color:#9AA6A0;}
+  .rep-foot{margin-top:34px; text-align:center; padding:30px 20px; border-radius:22px; background:linear-gradient(135deg,#FCE9DF,#EADFF6);}
+  .rep-foot-big{font-family:'Fraunces'; font-size:32px; font-weight:600; color:#2E4F45;}
+  .rep-foot-sub{font-size:15.5px; font-weight:600; color:#4A5A52; line-height:1.65; margin:14px auto 0; max-width:470px;}
+  .rep-empty{color:#8794A0; font-weight:600; padding:12px 4px;}
+  @media print {
+    .wrap, nav, .fab, .scrim, .toast { display:none !important; }
+    #reportView{ position:static; overflow:visible; }
+    .rep-bar{ display:none !important; }
+    .rep-body{ max-width:100%; padding:0; }
+    body{ background:#fff; padding:0; }
+    .rep-hero,.rep-stat,.rep-track i,.rep-wbar,.rep-foot,.rep-jrow,.rep-statn,.rep-jbig{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
   /* Nav */
   nav{
     position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,.92); backdrop-filter:blur(12px);
@@ -292,10 +346,10 @@
 <div class="wrap">
   <div class="top">
     <div>
-      <div class="hi" id="greet">Welcome back</div>
       <h1>Rise<span class="leaf"> ·</span></h1>
     </div>
     <div class="topright">
+      <button class="syncbtn" id="eqHeaderBtn" title="Equipment">⚙</button>
       <button class="syncbtn" id="themeBtn" title="Theme">🌙</button>
       <button class="syncbtn" id="syncBtn" title="Cloud sync">☁</button>
       <div class="streak-chip"><span class="flame">🔥</span><span id="streakNum">0</span><small>day streak</small></div>
@@ -368,6 +422,11 @@
       <div id="catBars"></div>
     </div>
     <div class="card">
+      <div class="card-head"><h2 style="font-size:19px;">Your journey</h2></div>
+      <div class="sub" style="margin:2px 0 8px;">How your reps have climbed on the moves you're logging — every rep counts.</div>
+      <div id="journeyList"></div>
+    </div>
+    <div class="card">
       <div class="card-head"><h2 style="font-size:19px;">Weekly activity</h2></div>
       <div class="sub" style="margin:2px 0 12px;">Active days in each of the last 8 weeks.</div>
       <div class="wchart" id="wChart"></div>
@@ -376,6 +435,7 @@
       <div class="card-head"><h2 style="font-size:19px;">Recent days</h2></div>
       <div id="histList" class="hist"></div>
     </div>
+    <button class="addbtn" id="reportBtn" style="margin-top:4px;">🖨 Generate report</button>
   </section>
 </div>
 
@@ -507,6 +567,14 @@
     <div id="swList"></div>
     <button class="btn btn-down" id="swClose" style="margin-top:6px; width:100%">Close</button>
   </div>
+</div>
+
+<div id="reportView" class="hidden">
+  <div class="rep-bar">
+    <button id="repPrint">🖨 Print / Save as PDF</button>
+    <button id="repClose">Close</button>
+  </div>
+  <div id="reportBody" class="rep-body"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -790,8 +858,6 @@ function renderWeek(){
 }
 
 function renderTop(){
-  const h = new Date().getHours();
-  $('#greet').textContent = h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
   const st = calcStreak();
   $('#streakNum').textContent = st;
   if(st > S.bestStreak){ S.bestStreak = st; }
@@ -907,6 +973,7 @@ function renderStreak(){
   const st = calcStreak();
   if(st > S.bestStreak){ S.bestStreak = st; save(); }
   $('#bigStreak').textContent = st;
+  renderJourney();
   // dots last 14 days
   const dots = $('#dots'); dots.innerHTML='';
   const labels=['S','M','T','W','T','F','S'];
@@ -1063,6 +1130,68 @@ $('#timerScrim').onclick=e=>{ if(e.target===$('#timerScrim')){ stopT(); $('#time
 /* ---------- reps logging ---------- */
 function parseRepDefault(tg){ if(!tg) return null; const x=tg.split(/[×x]/i); const seg=x.length>1?x[1]:x[0]; const m=seg.match(/\d+/); return m?+m[0]:null; }
 function exHistory(exId){ const out=[]; Object.keys(S.log).sort().forEach(k=>{ const r=S.log[k].reps||{}; if(r[exId]!=null) out.push({k, v:r[exId]}); }); return out; }
+function fmtDate(k){ return new Date(k+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+function buildReport(){
+  const keys=Object.keys(S.log);
+  const st=calcStreak();
+  const active=keys.filter(dayDone).length;
+  const fdays=keys.filter(floorComplete).length;
+  const bsess=keys.filter(k=>(S.log[k].build||[]).length>0).length;
+  const exDone=keys.reduce((s,k)=>s+((S.log[k].build||[]).length),0);
+  const climbed=S.ex.reduce((s,e)=>s+e.cur,0);
+  const totalR=S.ex.reduce((s,e)=>s+(e.levels.length-1),0);
+  let thisWk=0; for(let i=0;i<7;i++){const dd=new Date();dd.setDate(dd.getDate()-i); if(dayDone(dd.toLocaleDateString('en-CA')))thisWk++;}
+  const today=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let cheer;
+  if(active===0) cheer='Every journey starts with one rep. Today can be day one — and your future self will thank you for it.';
+  else if(st>=14) cheer=st+' days in a row. This isn\u2019t a phase anymore — it\u2019s who you are. Keep rising!';
+  else if(st>=3) cheer=st+'-day streak and climbing. Consistency like this is exactly how real strength gets built.';
+  else cheer='You showed up — and showing up is the whole secret. Momentum is on your side now.';
+  const statCard=(v,l,c)=>'<div class="rep-stat" style="border-color:'+c+'55; background:'+c+'12"><div class="rep-statn" style="color:'+c+'">'+v+'</div><div class="rep-statl">'+l+'</div></div>';
+  const stats=[[st,'Day streak','#F2705B'],[S.bestStreak,'Best streak','#E2698E'],[active,'Active days','#7C6CE0'],[bsess,'Build sessions','#3D8FD1'],[exDone,'Exercises done','#1FA39A'],[climbed+' / '+totalR,'Rungs climbed','#F0A23C']].map(a=>statCard(a[0],a[1],a[2])).join('');
+  const bars=S.ex.map(e=>{const col=catColor(e.cat);const max=e.levels.length-1,pct=max?Math.round(e.cur/max*100):0;return '<div class="rep-bar-row"><div class="rep-bar-top"><b style="color:'+col+'">'+e.cat+'</b><span>'+e.levels[e.cur].nm+' · Lvl '+(e.cur+1)+'/'+e.levels.length+'</span></div><div class="rep-track"><i style="width:'+pct+'%; background:'+col+'"></i></div></div>';}).join('');
+  const jitems=S.ex.map(e=>({e,h:exHistory(e.id)})).filter(o=>o.h.length>=1);
+  const jour=jitems.length? jitems.map(o=>{const e=o.e,h=o.h;const col=catColor(e.cat);const best=Math.max.apply(null,h.map(x=>x.v));const f=h[0],l=h[h.length-1];const line=h.length===1?'<span class="rep-jbig" style="color:'+col+'">'+f.v+'</span><span class="rep-jnote">on '+fmtDate(f.k)+' — keep going!</span>':'<span class="rep-jbig" style="color:'+col+'">'+f.v+'</span><span class="rep-jarrow">\u2192</span><span class="rep-jbig" style="color:'+col+'">'+l.v+'</span><span class="rep-jnote">best '+best+' · '+fmtDate(f.k)+'\u2013'+fmtDate(l.k)+'</span>';return '<div class="rep-jrow"><b style="color:'+col+'">'+e.cat+' · '+e.levels[e.cur].nm+'</b><div class="rep-jline">'+line+'</div></div>';}).join('') : '<div class="rep-empty">Log your reps on a move and your climb will appear here — a great way to watch the hard ones grow.</div>';
+  const weeks=[];for(let w=7;w>=0;w--){let c=0;for(let d=0;d<7;d++){const dd=new Date();dd.setDate(dd.getDate()-(w*7+d));if(dayDone(dd.toLocaleDateString('en-CA')))c++;}weeks.push(c);}
+  const wbars=weeks.map((c,i)=>'<div class="rep-wcol"><span class="rep-wnum">'+c+'</span><div class="rep-wbar" style="height:'+Math.max(6,Math.round(c/7*100))+'%"></div><span>'+(i===weeks.length-1?'now':(weeks.length-1-i)+'w')+'</span></div>').join('');
+  const eq=S.equip?([S.equip.bands?'resistance bands':null,S.equip.dumbbell?'a dumbbell':null].filter(Boolean).join(' + ')||'bodyweight only'):'your setup';
+  return '<div class="rep-hero"><div class="rep-logo">Rise \u2605</div><div class="rep-title">Your Fitness Journey</div><div class="rep-date">'+today+'</div></div>'
+    +'<div class="rep-cheer">'+cheer+'</div>'
+    +'<div class="rep-note">Floor completed on '+fdays+' day'+(fdays===1?'':'s')+' · '+thisWk+'/7 active this week · training with '+eq+'</div>'
+    +'<div class="rep-section">Where you stand</div><div class="rep-stats">'+stats+'</div>'
+    +'<div class="rep-section">Strength progress</div>'+bars
+    +'<div class="rep-section">Your journey — the climb</div>'+jour
+    +'<div class="rep-section">Consistency · last 8 weeks</div><div class="rep-week">'+wbars+'</div>'
+    +'<div class="rep-foot"><div class="rep-foot-big">Keep rising. \ud83c\udf31</div><div class="rep-foot-sub">Every rep and every day you show up is you getting stronger — it all counts. Rest when your body asks, just never twice in a row. You\u2019re doing something real here. Be proud of it.</div></div>';
+}
+function openReport(){ $('#reportBody').innerHTML=buildReport(); $('#reportView').classList.remove('hidden'); window.scrollTo(0,0); }
+if($('#reportBtn')) $('#reportBtn').onclick=openReport;
+if($('#repClose')) $('#repClose').onclick=()=>$('#reportView').classList.add('hidden');
+if($('#repPrint')) $('#repPrint').onclick=()=>window.print();
+
+function renderJourney(){
+  const wrap=$('#journeyList'); if(!wrap) return;
+  const items = S.ex.map(ex=>({ex, hist:exHistory(ex.id)})).filter(o=>o.hist.length>=1);
+  if(items.length===0){ wrap.innerHTML='<div class="empty">Log your reps on a move (tap <b>＋ reps</b> on Today) and your climb will chart here — perfect for tracking the hard ones like push-ups.</div>'; return; }
+  const W=300,H=56,pad=7;
+  wrap.innerHTML = items.map(({ex,hist})=>{
+    const col=catColor(ex.cat);
+    const first=hist[0], last=hist[hist.length-1];
+    const best=Math.max.apply(null, hist.map(h=>h.v)) || 1;
+    const nm=ex.levels[ex.cur].nm, n=hist.length;
+    const pts = hist.map((h,i)=>{
+      const x = n===1 ? W/2 : pad + i*(W-2*pad)/(n-1);
+      const y = H-pad - (h.v/best)*(H-2*pad);
+      return [x,y];
+    });
+    const poly = pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const dots = pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="${col}"/>`).join('');
+    const cap = n===1
+      ? `Logged <b style="color:${col}">${first.v}</b> on ${fmtDate(first.k)} — keep going!`
+      : `<b style="color:${col}">${first.v}</b> · ${fmtDate(first.k)} &nbsp;→&nbsp; <b style="color:${col}">${last.v}</b> · ${fmtDate(last.k)} &nbsp;·&nbsp; best ${best}`;
+    return `<div class="jrow"><div class="jnm">${ex.cat} · ${nm}</div><svg class="jspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${poly}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg><div class="jcap">${cap}</div></div>`;
+  }).join('');
+}
 let repEx=null, repDate=null;
 function openReps(exId, dateKey){
   const dk = dateKey || todayKey();
@@ -1098,6 +1227,7 @@ $('#eqBands').onclick=()=>$('#eqBands').classList.toggle('on');
 $('#eqDumb').onclick=()=>$('#eqDumb').classList.toggle('on');
 $('#eqSave').onclick=()=>{ S.equip={bands:$('#eqBands').classList.contains('on'), dumbbell:$('#eqDumb').classList.contains('on')}; rebuildLadders(); save(); $('#eqScrim').classList.remove('show'); renderBuild(); renderLevels(); renderWeek(); toast('Plan tailored to your kit'); };
 $('#eqBtn').onclick=()=>showEquip();
+if($('#eqHeaderBtn')) $('#eqHeaderBtn').onclick=()=>showEquip();
 
 /* ---------- swap exercise ---------- */
 let swEx=null;
