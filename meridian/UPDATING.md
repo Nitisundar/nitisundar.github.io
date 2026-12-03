@@ -31,7 +31,7 @@ Nithya sends updates by voice or text (and GPS screenshots, photos). This file t
 - `history` — finished voyages for "Show all our travels": `{name, dates, track:[[lon,lat],...]}`.
 
 ## Open items (as of 1 Dec 2026)
-- Ship anchored off Tanjung Pelepas ~24 Nov 22:00; berthed 1 Dec ~22:30, loading cargo, still loading 3 Dec, sailing date TBC. Next port Indonesia (port TBC).
+- Ship anchored off Tanjung Pelepas ~24 Nov 22:00; berthed 1 Dec ~22:30, loaded cargo, sailed 3 Dec ~13:45. Next port Indonesia (port TBC).
 - "Bangar" (Philippines) location unconfirmed — placed at Bangar, La Union for now.
 - Dates for earlier ports to come. Sunset note + 3 photos are on the test link only (ask before adding to main).
 
