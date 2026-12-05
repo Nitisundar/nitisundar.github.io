@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T17:38:00+08:00",
+  "updated": "2026-12-05T18:02:00+07:00",
   "shipLabel": "Maritime Valor",
   "home": {
     "name": "Tamil Nadu",
@@ -77,8 +77,9 @@
       "lat": -6.85,
       "lon": 112.0,
       "tz": "Asia/Jakarta",
-      "arrive": "2026-12-06T04:00:00+07:00",
-      "arriveApprox": true
+      "arrive": "2026-12-06T06:30:00+07:00",
+      "arriveApprox": true,
+      "activity": "Will wait at anchor first"
     }
   ],
   "legs": [
