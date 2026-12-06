@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T18:02:00+07:00",
+  "updated": "2026-12-06T12:16:00+07:00",
   "shipLabel": "Maritime Valor",
   "home": {
     "name": "Tamil Nadu",
@@ -74,12 +74,16 @@
       "port": "Tuban",
       "region": "East Java",
       "country": "Indonesia",
-      "lat": -6.85,
-      "lon": 112.0,
+      "lat": -6.8,
+      "lon": 111.98,
       "tz": "Asia/Jakarta",
       "arrive": "2026-12-06T06:30:00+07:00",
       "arriveApprox": true,
-      "activity": "Will wait at anchor first"
+      "activity": "Waiting for a berth",
+      "anchor": {
+        "lat": -6.6561,
+        "lon": 111.9495
+      }
     }
   ],
   "legs": [
@@ -356,8 +360,12 @@
           -6.4
         ],
         [
-          112.0,
-          -6.85
+          111.95,
+          -6.66
+        ],
+        [
+          111.98,
+          -6.8
         ]
       ]
     }
@@ -378,6 +386,14 @@
       "lat": 1.3575619,
       "lon": 103.5408354,
       "sog_kn": 0.0,
+      "cog": null,
+      "src": "GPS screenshot"
+    },
+    {
+      "t": "2026-12-06T10:28:28+07:00",
+      "lat": -6.6560928,
+      "lon": 111.9494616,
+      "sog_kn": 0.4,
       "cog": null,
       "src": "GPS screenshot"
     }
